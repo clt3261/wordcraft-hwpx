@@ -185,12 +185,15 @@ fn container_xml() -> String {
     w.finish()
 }
 
+/// The package's part list as RDF. Each `hasPart` declares the package namespace on itself,
+/// under the prefix `ns0`: the word processor most of these files are made for closes when it
+/// opens a package whose `hasPart` takes the namespace from the root element instead.
 fn container_rdf() -> String {
     let mut w = Writer::document();
-    w.open("rdf:RDF", &[("xmlns:rdf", "http://www.w3.org/1999/02/22-rdf-syntax-ns#"), ("xmlns:pkg", PKG_NS)]);
+    w.open("rdf:RDF", &[("xmlns:rdf", "http://www.w3.org/1999/02/22-rdf-syntax-ns#")]);
     for (part, kind) in [("Contents/header.xml", "HeaderFile"), ("Contents/section0.xml", "SectionFile")] {
         w.open("rdf:Description", &[("rdf:about", "")]);
-        w.empty("pkg:hasPart", &[("rdf:resource", part)]);
+        w.empty("ns0:hasPart", &[("xmlns:ns0", PKG_NS), ("rdf:resource", part)]);
         w.close();
         w.open("rdf:Description", &[("rdf:about", part)]);
         w.empty("rdf:type", &[("rdf:resource", &format!("{PKG_NS}{kind}"))]);

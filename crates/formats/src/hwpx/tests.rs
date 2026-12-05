@@ -144,3 +144,18 @@ fn hostile_sections_do_not_panic() {
     assert_eq!(doc.last_section.page_w, SectionProps::default().page_w, "an impossible page keeps the default");
     assert!(!doc.body.is_empty());
 }
+
+#[test]
+fn each_part_link_declares_its_own_namespace() {
+    // The commonest reader of these files closes on a package whose part links rely on a
+    // namespace declared on the root, so every `hasPart` carries the declaration itself.
+    let bytes = export(&doc_of(&["x"])).unwrap();
+    let mut zip = craft_zip::Archive::open(&bytes, craft_zip::Limits { max_entries: 64, max_total_bytes: 1 << 24 }).unwrap();
+    let rdf = String::from_utf8(zip.read("META-INF/container.rdf", 1 << 20).unwrap().unwrap()).unwrap();
+    let links: Vec<&str> = rdf.split('<').filter(|t| t.contains(":hasPart ")).collect();
+    assert_eq!(links.len(), 2, "a link to the header part and one to the section part");
+    for link in links {
+        assert!(link.contains("xmlns:") && link.contains(super::PKG_NS), "{link}");
+    }
+    assert!(!rdf.split('>').next().unwrap_or("").contains(super::PKG_NS), "the root does not declare it");
+}
