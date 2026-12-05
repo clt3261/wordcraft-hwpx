@@ -48,6 +48,7 @@ fn format_name(ext: &str) -> String {
         "odt" => "OpenDocument Text".into(),
         "ott" => "OpenDocument Text Template".into(),
         "fodt" => "Flat OpenDocument Text".into(),
+        "hwpx" => "HWPX Document (text only)".into(),
         "tex" => "LaTeX".into(),
         "png" => "PNG Image".into(),
         "json" => "JSON".into(),

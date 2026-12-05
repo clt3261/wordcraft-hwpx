@@ -1,6 +1,6 @@
 //! WordCraft import/export for the "other" text formats: plain text, Markdown (CommonMark subset
 //! plus GFM tables and strikethrough), HTML (and MHT web archives, read-only), RTF, OpenDocument
-//! Text and LaTeX — and, read-only, spreadsheet cells for mail-merge recipient lists ([`sheet`]:
+//! Text, HWPX (text only) and LaTeX — and, read-only, spreadsheet cells for mail-merge recipient lists ([`sheet`]:
 //! .xlsx/.xlsm/.xls/.ods).
 //!
 //! Every format maps to a small flow model ([`model::Flow`]: paragraphs with a kind, list
@@ -12,6 +12,7 @@
 
 pub mod comments;
 pub mod html;
+pub mod hwpx;
 pub mod latex;
 pub mod markdown;
 pub mod mathml;
@@ -110,7 +111,7 @@ pub(crate) fn shared_section(page: &wordcraft_doc::SectionProps) -> Result<craft
 
 /// Extensions this crate handles.
 pub const EXTENSIONS: &[&str] =
-    &["txt", "text", "md", "markdown", "html", "htm", "xhtml", "mht", "mhtml", "rtf", "odt", "ott", "fodt", "tex", "latex", "ltx"];
+    &["txt", "text", "md", "markdown", "html", "htm", "xhtml", "mht", "mhtml", "rtf", "odt", "ott", "fodt", "hwpx", "tex", "latex", "ltx"];
 
 /// Import `bytes` in the format named by `ext` (no dot, any case). `None` = not our format.
 pub fn import(ext: &str, bytes: &[u8]) -> Option<Result<Document, String>> {
@@ -123,6 +124,7 @@ pub fn import(ext: &str, bytes: &[u8]) -> Option<Result<Document, String>> {
         "rtf" => rtf::import(bytes),
         "odt" | "ott" => odt::import(bytes),
         "fodt" => odt::import_flat(bytes),
+        "hwpx" => hwpx::import(bytes),
         "tex" | "latex" | "ltx" => latex::import(bytes),
         _ => return None,
     };
@@ -140,6 +142,7 @@ pub fn import_on(ext: &str, bytes: &[u8], page: &wordcraft_doc::SectionProps) ->
     let mut doc: Result<Document, String> = match ext.as_str() {
         "odt" | "ott" => return Some(odt::import_on(bytes, page)),
         "fodt" => return Some(odt::import_flat_on(bytes, page)),
+        "hwpx" => hwpx::import_on(bytes, page),
         "txt" | "text" => Ok(txt::import_on(bytes, page)),
         "md" | "markdown" => markdown::import_on(&txt::decode(bytes), page),
         "html" | "htm" | "xhtml" => html::import_on(&html::decode(bytes), &|_| None, page),
@@ -163,6 +166,7 @@ pub fn export(ext: &str, doc: &Document) -> Option<Result<Vec<u8>, String>> {
         "odt" => odt::export(doc),
         "ott" => odt::export_template(doc),
         "fodt" => odt::export_flat(doc),
+        "hwpx" => hwpx::export(doc),
         "tex" | "latex" | "ltx" => latex::export(doc).map(String::into_bytes),
         _ => return None,
     };

@@ -3,7 +3,7 @@ name = "wordcraft-formats"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "WordCraft import/export: plain text, Markdown, HTML, RTF, OpenDocument Text and LaTeX"
+description = "WordCraft import/export: plain text, Markdown, HTML, RTF, OpenDocument Text, HWPX and LaTeX"
 
 [lints]
 workspace = true
@@ -32,6 +32,7 @@ craft-ods = { workspace = true }
 craft-xls = { workspace = true }
 craft-xlsx = { workspace = true }
 craft-zip = { workspace = true }
+craft-xml = { workspace = true }
 wordcraft-geom = { workspace = true, features = ["image"] }
 craft-metafile = { workspace = true }
 encoding_rs = { workspace = true }
